@@ -42,6 +42,18 @@ h1 {
   font-size: 14px;
 }
 
+/* Die Punkteanzeige ueber dem Spielfeld. */
+.punktestand {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+  color: #1f2933;
+}
+
+.punktestand span {
+  color: #0b7285;
+}
+
 /* Das Spielfeld. Der Game Loop bewegt die Elemente darin. */
 #playground {
   position: relative;

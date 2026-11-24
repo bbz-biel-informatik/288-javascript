@@ -6,22 +6,34 @@ Die Theorie zu diesen Aufgaben findest du im [Inhalt](./inhalt) dieses Kapitels.
 
 Entpacke den Ordner und starte den Live Server auf der `index.html`. Die Übung verwendet das [Game Framework](/jsgame/3-framework-docs). Es ist in der `index.html` bereits eingebunden.
 
-Du arbeitest an **einem einzigen Projekt**. Die drei Aufgaben bauen aufeinander auf: Dein Code aus 6.1 bleibt stehen und wird in 6.2 und 6.3 erweitert. Geschrieben wird alles in der `script.js`.
+Die drei Aufgaben bauen aufeinander auf: Dein Code aus 6.1 bleibt stehen und wird in 6.2 und 6.3 erweitert. Geschrieben wird alles in `script.js`.
 
-Das Spielfeld enthält nur den Roboter und ein Alien. Es gibt keine Knöpfe. Alles, was passiert, steuerst du im Game Loop.
+Wenn du das Spiel gestartet hast, siehst du unseren bekannten kleinen Roboter, ein Alien und über dem Spielfeld die Punkteanzeige. Dann bist du bereit für die Übungen!
 
-`index.html`
+In der `script.js` sind die drei [`document.querySelector(...)`](../10-cheatsheet#html-elemente-auswahlen) bereits für dich geschrieben:
 
-<<< @/projects/uebungen-6-game-loop/index.html
+```js
+let player = document.querySelector("#player");
+let alien = document.querySelector("#alien");
+let punkteDisplay = document.querySelector("#punkteDisplay");
+```
+
+Damit hast du den Roboter, das Alien und die Punkteanzeige schon in Variablen. Du musst sie nicht mehr selber auswählen.
 
 ## 🎯 6.1 – Den Roboter bewegen
 
-**a)** Lass den Roboter automatisch von links nach rechts fliegen. Gehe so vor:
+**a)** Lass den Roboter automatisch von links nach rechts fliegen. Du brauchst nun den gameloop: [Aufbau eines Game Loops](./inhalt#aufbau-eines-game-loops)
 
-- Wähle den Roboter mit [`document.querySelector(...)`](../10-cheatsheet#html-elemente-auswahlen) aus.
-- Setze ihn mit [`setPosition(...)`](/jsgame/3-framework-docs#setposition) an eine Startposition.
-- Erstelle den Game Loop wie im [Aufbau eines Game Loops](./inhalt#aufbau-eines-game-loops).
-- Bewege ihn im Game Loop mit [`moveElement(...)`](/jsgame/3-framework-docs#moveelement).
+Gehe dabei folgendermassen vor:
+
+1. Implementiere den Gameloop.
+2. Ausserhalb des Gameloops:
+
+- Setze den Roboter (`player` ist schon ausgewählt) mit [`setPosition(...)`](/jsgame/3-framework-docs#setposition) an eine Startposition.
+
+3. Innerhalb des Gameloops:
+
+- Bewege den Roboter mit [`moveElement(...)`](/jsgame/3-framework-docs#moveelement).
 
 <details>
 <summary>✅ Lösung anzeigen</summary>
@@ -51,7 +63,6 @@ gameLoop();
 - Der Roboter fliegt sehr schnell nach rechts.
 - Der Roboter fliegt nach unten. Tipp: Verändere die Anfangsposition, um den Effekt zu sehen.
 - Der Roboter fliegt sehr langsam nach unten.
-- Der Roboter fliegt nach links.
 
 > Denke dabei visuell und stelle dir das Spielfeld als Koordinatensystem vor.
 
@@ -73,13 +84,18 @@ Wie sich die drei Angaben des Befehls auswirken, findest du bei [`moveElement(..
 
 </details>
 
-**c) Erklären:** Warum steht `setPosition(...)` **vor** dem Game Loop und nicht darin? Teste es und beschreibe, was passiert.
-
 ## 🎯 6.2 – Den Roboter mit Tasten steuern
 
-Jetzt soll der Roboter nicht mehr von selbst fliegen, sondern auf die Pfeiltasten reagieren. Du arbeitest in **derselben** `script.js` weiter.
+Jetzt soll der Roboter nicht mehr von selbst fliegen, sondern auf die Pfeiltasten reagieren. Wir machen uns nun vertraut mit der Dokumentation des gameframeworks: Schaue dir die Gameanleitung an: [Spielerbewegung mit Tastatur](/jsgame/2-anleitungen#spielerbewegung-mit-tastatur) und versuche, mithilfe von `if` den Roboter zu steuern.
 
-**a)** Ersetze das `moveElement(...)` im Game Loop durch eine [`if`-Anweisung](../5-if-else/inhalt#wie-schreiben-wir-eine-if-anweisung): Der Roboter soll nur nach rechts fliegen, solange die Taste Pfeil rechts gedrückt ist. Die Theorie findest du unter [Eine Spielfigur mit Tasten steuern](./inhalt#eine-spielfigur-mit-tasten-steuern).
+Die Pfeiltwasten sind folgendermassen benannt:
+
+| Richtung | Tastenname     |
+| -------- | -------------- |
+| rechts   | `"ArrowRight"` |
+| links    | `"ArrowLeft"`  |
+| oben     | `"ArrowUp"`    |
+| unten    | `"ArrowDown"`  |
 
 <details>
 <summary>✅ Lösung anzeigen</summary>
@@ -93,6 +109,15 @@ function gameLoop() {
   if (isKeyPressed("ArrowRight")) {
     moveElement(player, 3, 0);
   }
+  if (isKeyPressed("ArrowLeft")) {
+    moveElement(player, -3, 0);
+  }
+  if (isKeyPressed("ArrowUp")) {
+    moveElement(player, 0, 3);
+  }
+  if (isKeyPressed("ArrowDown")) {
+    moveElement(player, 0, -3);
+  }
 
   window.requestAnimationFrame(gameLoop);
 }
@@ -103,15 +128,6 @@ gameLoop();
 Nur der Game Loop hat sich verändert: Die Bewegung steht jetzt in einer `if`-Anweisung.
 
 </details>
-
-**b)** Ergänze die drei anderen Pfeiltasten. Beachte die genaue Schreibweise der Tastennamen:
-
-| Richtung | Tastenname     |
-| -------- | -------------- |
-| rechts   | `"ArrowRight"` |
-| links    | `"ArrowLeft"`  |
-| oben     | `"ArrowUp"`    |
-| unten    | `"ArrowDown"`  |
 
 <details>
 <summary>💡 Tipp anzeigen</summary>
@@ -147,7 +163,7 @@ function gameLoop() {
 
 </details>
 
-**c)** Probiere aus, was passiert, wenn du zwei Pfeiltasten gleichzeitig drückst. Erkläre, warum das so ist.
+**c)** Probiere aus, was passiert, wenn du zwei Pfeiltasten gleichzeitig drückst. Warum ist das so?
 
 <details>
 <summary>✅ Lösung anzeigen</summary>
@@ -156,7 +172,7 @@ Der Roboter fliegt diagonal. Die `if`-Anweisungen werden unabhängig voneinander
 
 </details>
 
-**d)** Verändere die Geschwindigkeit des Roboters. Verwende dafür eine [Variable](../4-variablen/inhalt) `speed`, die **vor** dem Game Loop steht.
+**d)** Verändere die Geschwindigkeit des Roboters. Verwende dafür eine [Variable](../4-variablen/inhalt) `speed`. Die Variable muss oben, **ausserhalb** des gameloops stehen, denn das ist eine _Definition_ und wird nur _ein mal_ gemacht.
 
 <details>
 <summary>✅ Lösung anzeigen</summary>
@@ -178,20 +194,7 @@ So musst du nur eine einzige Zahl ändern, wenn der Roboter schneller oder langs
 
 Im Spielfeld steht von Anfang an ein Alien mit der ID `alien`. Bisher passiert damit nichts. Das ändern wir jetzt - wieder in **derselben** `script.js`.
 
-**a)** Wähle das Alien **vor** dem Game Loop mit [`document.querySelector(...)`](../10-cheatsheet#html-elemente-auswahlen) aus und speichere es in einer Variable `alien`.
-
-<details>
-<summary>✅ Lösung anzeigen</summary>
-
-```js
-let alien = document.querySelector("#alien");
-```
-
-Die Zeile steht zuoberst bei den anderen `querySelector`-Zeilen. Im Game Loop hat sie nichts verloren: JavaScript müsste das Alien sonst bei jedem Bild erneut suchen.
-
-</details>
-
-**b)** Lass das Alien verschwinden, sobald der Roboter es berührt. Die Theorie dazu steht unter [Kollisionen sind ebenfalls Fragen](./inhalt#kollisionen-sind-ebenfalls-fragen).
+**a)** Lass das Alien verschwinden, sobald der Roboter es berührt. Die Theorie dazu steht unter [Kollisionen sind ebenfalls Fragen](./inhalt#kollisionen-sind-ebenfalls-fragen).
 
 <details>
 <summary>💡 Tipp anzeigen</summary>
@@ -245,7 +248,7 @@ Die verwendeten Befehle findest du unter [If / Else](../10-cheatsheet#if-else) u
 
 </details>
 
-**c)** Statt das Alien zu löschen: Setze es bei einer Berührung mit [`setPosition(...)`](/jsgame/3-framework-docs#setposition) an eine neue Stelle. So kannst du es immer wieder einfangen.
+**b)** Statt das Alien zu löschen: Setze es bei einer Berührung mit [`setPosition(...)`](/jsgame/3-framework-docs#setposition) an eine neue Stelle. So kannst du es immer wieder einfangen.
 
 <details>
 <summary>✅ Lösung anzeigen</summary>
@@ -258,7 +261,7 @@ if (isColliding(player, alien)) {
 
 </details>
 
-**d) Zusatz:** Zähle mit einer [Variable](../4-variablen/inhalt), wie oft der Roboter das Alien schon eingefangen hat, und schreibe die Zahl mit `console.log(...)` in die [Konsole](../11-debugging).
+**c)** Zähle mit einer [Variable](../4-variablen/inhalt), wie oft der Roboter das Alien schon eingefangen hat, und zeige die Zahl in der Punkteanzeige (`punkteDisplay`) an. Zur Kontrolle kannst du sie zusätzlich mit `console.log(...)` in die [Konsole](../11-debugging) schreiben.
 
 <details>
 <summary>💡 Tipp anzeigen</summary>
@@ -269,10 +272,13 @@ Die Variable steht **vor** dem Game Loop:
 let punkte = 0;
 ```
 
-Im Game Loop erhöhst du sie bei einer Berührung:
+Im Game Loop erhöhst du sie bei einer Berührung und schreibst den neuen Wert gleich in die Punkteanzeige:
 
 ```js
 punkte = punkte + 1;
+punkteDisplay.textContent = punkte;
 ```
+
+Die Anzeige verändern geht mit [`textContent`](../10-cheatsheet#html-elemente-bearbeiten). Wichtig ist die Reihenfolge: zuerst rechnen, dann anzeigen.
 
 </details>
