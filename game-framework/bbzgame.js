@@ -66,6 +66,15 @@
     return getY(element) <= groundLevel;
   }
 
+  function setImage(element, url) {
+    // Nur wechseln, wenn wirklich ein anderes Bild gesetzt wird.
+    // Sonst wird das Bild bei jedem Aufruf neu geladen und ein GIF
+    // startet jedes Mal wieder bei der ersten Frame.
+    if (element.getAttribute("src") !== url) {
+      element.src = url;
+    }
+  }
+
   function randomColor() {
     const hue = Math.floor(Math.random() * 360);
     return `hsl(${hue}, 70%, 45%)`;
@@ -79,6 +88,7 @@
   global.getY = getY;
   global.getX = getX;
   global.isOnGround = isOnGround;
+  global.setImage = setImage;
   global.randomColor = randomColor;
 
   if (document.readyState === "loading") {
