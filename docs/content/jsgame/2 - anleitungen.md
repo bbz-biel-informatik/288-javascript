@@ -71,6 +71,55 @@ function gameLoop(){
 ```
 
 
+### Animationen mit GIF
+
+Dein Spieler kann verschiedene Animationen haben: stehen, laufen, springen. Am
+einfachsten machst du das mit einem animierten GIF pro Zustand und wechselst das
+Bild je nach Situation.
+
+Dafür brauchen wir [`setImage(...)`](./3 - framework docs#setimage). Mit einem `if`
+entscheiden wir, welches Bild gerade richtig ist.
+
+**Beispiel**
+
+Mein Player soll ein Lauf-GIF zeigen, solange ich die Pfeiltaste rechts drücke, und
+sonst ein Steh-GIF.
+
+Im HTML hat der Player ein Startbild:
+```html
+<img id="player" src="./assets/player-idle.gif">
+```
+
+Wir selektieren den Player, wenn wir das nicht bereits haben:
+```js
+let player = document.querySelector("#player");
+```
+
+Nun wechseln wir im gameLoop das Bild:
+```js
+function gameLoop(){
+    if (isKeyPressed("ArrowRight")){
+        setImage(player, "./assets/player-run.gif")
+    } else {
+        setImage(player, "./assets/player-idle.gif")
+    }
+
+    window.requestAnimationFrame(gameLoop)
+}
+```
+
+**Wichtig**
+
+Setze das Bild nicht direkt mit `player.src = "..."` im gameLoop. Der gameLoop läuft
+etwa 60 Mal pro Sekunde und jedes Setzen von `src` lädt das Bild neu. Dein GIF
+startet dann immer wieder bei der ersten Frame und die Animation bleibt stehen.
+`setImage(...)` wechselt das Bild nur, wenn es wirklich ein anderes ist.
+
+Rufe pro Durchgang nur ein `setImage(...)` auf. Verwende dafür `if` und `else`. Wenn
+du im selben Durchgang zuerst das Steh-GIF und danach das Lauf-GIF setzt, wird das
+Bild trotzdem jedes Mal neu geladen.
+
+
 ### Spielerbewegung mit der Maus
 
 Der Spieler kann auch mit der Maus gesteuert werden. Das ist nützlich für Spiele, bei denen der Spieler mit dem Cursor zielt oder sich in Richtung der Maus bewegt.

@@ -372,6 +372,96 @@ spaceScene.style.backgroundColor = randomColor(); // So wird die Farbe verwendet
 
 ---
 
+# setImage
+
+Mit `setImage` wechselst du das Bild eines HTML Elements, zum Beispiel von einem
+Standbild zu einem animierten GIF.
+
+```js
+setImage(element, url);
+```
+
+## Parameter
+
+| Parameter | Bedeutung |
+| --- | --- |
+| `element` | Das HTML Element (ein `<img>`), dessen Bild gewechselt werden soll. |
+| `url` | Der Pfad zum neuen Bild als Text. |
+
+## Einfaches Beispiel
+
+```js
+let player = document.querySelector("#player");
+
+setImage(player, "./assets/player-run.gif");
+```
+
+Der Spieler zeigt danach das Bild `player-run.gif`.
+
+## Animation im Game Loop
+
+`setImage` ist vor allem im Game Loop praktisch.
+
+```js
+let player = document.querySelector("#player");
+
+function gameLoop() {
+  if (isKeyPressed("ArrowRight")) {
+    setImage(player, "./assets/player-run.gif");
+  } else {
+    setImage(player, "./assets/player-idle.gif");
+  }
+
+  window.requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+```
+
+Solange die Pfeiltaste gedrückt ist, zeigt der Spieler das Lauf-GIF. Sonst zeigt
+er das Steh-GIF.
+
+Du darfst `setImage` in jedem Durchgang des Game Loops aufrufen. Das ist kein
+Problem.
+
+## Warum nicht einfach `player.src`?
+
+Du könntest das Bild auch direkt setzen:
+
+```js
+player.src = "./assets/player-run.gif";
+```
+
+Im Game Loop gibt das aber einen Fehler, den man schnell übersieht: Der Game Loop
+läuft etwa 60 Mal pro Sekunde. Jedes Mal, wenn du `src` setzt, lädt der Browser das
+Bild neu. Ein GIF startet dann wieder bei der ersten Frame. Die Animation bleibt
+also stehen und du siehst immer nur das erste Bild.
+
+`setImage` prüft vorher, ob es überhaupt ein anderes Bild ist:
+
+```js
+// So macht es das Framework intern
+if (element.getAttribute("src") != url) {
+  element.src = url;
+}
+```
+
+Nur bei einem echten Wechsel wird das Bild neu geladen. Darum läuft die Animation
+flüssig weiter.
+
+## Wichtig
+
+Das Element muss ein `<img>` Element sein.
+
+```html
+<img id="player" src="./assets/player-idle.gif">
+```
+
+Der Pfad muss genau stimmen. Wenn das Bild nicht gefunden wird, bleibt das Element
+leer.
+
+---
+
 # setPosition
 
 Mit `setPosition` setzt du ein HTML Element an eine bestimmte Stelle im Spielfeld.
