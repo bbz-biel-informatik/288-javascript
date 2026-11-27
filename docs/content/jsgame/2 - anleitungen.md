@@ -426,6 +426,94 @@ function gameLoop(){
 ```
 
 
+### Timer
+
+Viele Spiele haben eine Zeitbegrenzung: Du hast 30 Sekunden, um möglichst viele
+Münzen zu sammeln. Dafür brauchen wir einen Timer.
+
+Der gameLoop ist dafür ungeeignet, weil er etwa 60 Mal pro Sekunde läuft. Wir
+wollen aber nur einmal pro Sekunde herunterzählen. Dafür gibt es
+[`setInterval(...)`](../modul/10-cheatsheet#listen-und-loops). Diese Funktion führt
+einen Codeblock in einem festen Zeitabstand immer wieder aus.
+
+Füge im HTML ein Element für die Zeit hinzu – ausserhalb des `playground`:
+```html
+<div id="timer">Zeit: 30</div>
+```
+
+**Beispiel**
+
+Wir speichern die restliche Zeit in einer Variable und zählen jede Sekunde um 1
+herunter. Die Variablen deklarieren wir ausserhalb von `setInterval`, damit sie
+während der ganzen Spiellaufzeit bestehen bleiben.
+
+```js
+let zeit = 30;
+let timerDisplay = document.querySelector("#timer");
+
+setInterval(function () {
+    if (zeit > 0) {
+        zeit = zeit - 1;
+        timerDisplay.textContent = "Zeit: " + zeit;
+    }
+}, 1000);
+```
+
+Die `1000` am Schluss sind Millisekunden. `1000ms` sind eine Sekunde. Mit `500`
+würde der Code zweimal pro Sekunde laufen.
+
+Das `if (zeit > 0)` brauchen wir, damit die Zeit nicht ins Minus läuft.
+
+**Timer und Gameover**
+
+Wenn die Zeit abgelaufen ist, soll das Spiel vorbei sein. Das prüfen wir direkt im
+`setInterval`. Damit die Meldung nur einmal kommt, stoppen wir den Timer mit
+`clearInterval(...)`. Dafür speichern wir den Timer beim Start in einer Variable:
+
+```js
+let zeit = 30;
+let timerDisplay = document.querySelector("#timer");
+
+// Wir merken uns den Timer in der Variable "timer"
+let timer = setInterval(function () {
+    zeit = zeit - 1;
+    timerDisplay.textContent = "Zeit: " + zeit;
+
+    if (zeit == 0) {
+        clearInterval(timer); // Timer stoppen
+        alert("Zeit abgelaufen!");
+    }
+}, 1000);
+```
+
+Ohne `clearInterval(timer)` würde die Meldung jede Sekunde wieder erscheinen, weil
+der `setInterval` einfach weiterläuft.
+
+Mehr zum Gameover findest du weiter unten im Abschnitt Gameover.
+
+**Timer, der hochzählt**
+
+Du kannst auch messen, wie lange der Spieler überlebt. Dann startest du bei `0` und
+rechnest `+ 1`:
+
+```js
+let zeit = 0;
+let timerDisplay = document.querySelector("#timer");
+
+setInterval(function () {
+    zeit = zeit + 1;
+    timerDisplay.textContent = "Zeit: " + zeit;
+}, 1000);
+```
+
+**Wichtig**
+
+Schreibe `setInterval(...)` nicht in den gameLoop hinein. Sonst wird bei jedem
+Durchgang ein neuer Timer gestartet und die Zeit läuft immer schneller. Der
+`setInterval` steht einmal im Script, ganz normal untereinander mit dem restlichen
+Code.
+
+
 ### Highscore speichern
 
 Den Highscore speichern wir im `localStorage` des Browsers. So bleibt er auch nach dem Neuladen der Seite erhalten. Mehr zu `localStorage` findest du hier: [W3Schools: localStorage](https://www.w3schools.com/jsref/prop_win_localstorage.asp)
