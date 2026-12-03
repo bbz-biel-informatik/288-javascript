@@ -1,7 +1,7 @@
-# Anleitungen 
+# Anleitungen
 
+### Spieler / Objekte platzieren
 
-### Spieler / Objekte platzieren 
 Im game gibt es einige Objekte, welche bereits zu Beginn auf dem Spielfeld sind. Zum beispiel der Player, wenn du ein Spiel hast, mit welchem du den player bewegst.
 
 - Jedes Objekt auf dem Spielfeld ist ein Bild. Füge das entsprechend Bild im assets/images Ordner ein.
@@ -12,18 +12,23 @@ Im game gibt es einige Objekte, welche bereits zu Beginn auf dem Spielfeld sind.
 **Beispiel**
 
 Ich habe ein Bild `assets/images/player.png`.
-Im HTML setze ich folgendes Element in mein `playground`: 
+Im HTML setze ich folgendes Element in mein `playground`:
+
 ```html
-<img id="player" src="assets/images/player.png">
+<img id="player" src="assets/images/player.png" />
 ```
-Im CSS füge ich folgendes hinzu: 
+
+Im CSS füge ich folgendes hinzu:
+
 ```css
 #player {
-    width: 100px;
-    height: 100px;
+  width: 100px;
+  height: 100px;
 }
 ```
+
 Im Javascript Code füge ich folgendes hinzu:
+
 ```js
 let player = document.querySelector("#player");
 setPosition(player, 10, 10);
@@ -36,10 +41,7 @@ Ihr müsst euch das Spielfeld wie ein Koordinatensystem vorstellen. Wir können 
 
 ![Koordinatensystem](/assets/images/koordinatensystem.png)
 
-
 </details>
-
-
 
 ### Spielerbewegung mit Tastatur
 
@@ -52,24 +54,25 @@ Wir brauchen die beiden Methoden [`isKeyPressed(...)`](./3 - framework docs#iske
 Ich möchte, dass ich meinen Player mit den Pfeiltasten nach links und rechts bewegen kann.
 
 Wir selektieren den Player, wenn wir das nicht bereits haben:
+
 ```js
 let player = document.querySelector("#player");
 ```
 
 Nun hören wir im gameLoop darauf, welche Taste wir drücken:
+
 ```js
-function gameLoop(){
-    if (isKeyPressed("ArrowLeft")){
-        moveElement(player, -10, 0)
-    }
-    if (isKeyPressed("ArrowRight")){
-        moveElement(player, 10, 0)
-    }
-    
-    window.requestAnimationFrame(gameLoop)
+function gameLoop() {
+  if (isKeyPressed("ArrowLeft")) {
+    moveElement(player, -10, 0);
+  }
+  if (isKeyPressed("ArrowRight")) {
+    moveElement(player, 10, 0);
+  }
+
+  window.requestAnimationFrame(gameLoop);
 }
 ```
-
 
 ### Animationen mit GIF
 
@@ -86,25 +89,28 @@ Mein Player soll ein Lauf-GIF zeigen, solange ich die Pfeiltaste rechts drücke,
 sonst ein Steh-GIF.
 
 Im HTML hat der Player ein Startbild:
+
 ```html
-<img id="player" src="./assets/player-idle.gif">
+<img id="player" src="./assets/player-idle.gif" />
 ```
 
 Wir selektieren den Player, wenn wir das nicht bereits haben:
+
 ```js
 let player = document.querySelector("#player");
 ```
 
 Nun wechseln wir im gameLoop das Bild:
-```js
-function gameLoop(){
-    if (isKeyPressed("ArrowRight")){
-        setImage(player, "./assets/player-run.gif")
-    } else {
-        setImage(player, "./assets/player-idle.gif")
-    }
 
-    window.requestAnimationFrame(gameLoop)
+```js
+function gameLoop() {
+  if (isKeyPressed("ArrowRight")) {
+    setImage(player, "./assets/player-run.gif");
+  } else {
+    setImage(player, "./assets/player-idle.gif");
+  }
+
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
@@ -118,7 +124,6 @@ startet dann immer wieder bei der ersten Frame und die Animation bleibt stehen.
 Rufe pro Durchgang nur ein `setImage(...)` auf. Verwende dafür `if` und `else`. Wenn
 du im selben Durchgang zuerst das Steh-GIF und danach das Lauf-GIF setzt, wird das
 Bild trotzdem jedes Mal neu geladen.
-
 
 ### Spielerbewegung mit der Maus
 
@@ -138,33 +143,33 @@ let mouseX = 0;
 let mouseY = 0;
 // ------------------------
 
-
 // --- Neuer Code ---
-document.addEventListener("mousemove", function(event) {
-    let rect = playground.getBoundingClientRect();
-    // Wir müssen die Koordinaten der Maus noch auf das Spielfeld umrechnen
-    mouseX = event.clientX - rect.left;
-    mouseY = rect.bottom - event.clientY;
+document.addEventListener("mousemove", function (event) {
+  let rect = playground.getBoundingClientRect();
+  // Wir müssen die Koordinaten der Maus noch auf das Spielfeld umrechnen
+  mouseX = event.clientX - rect.left;
+  mouseY = rect.bottom - event.clientY;
 });
 // ------------------------
-
 ```
 
 Nun setzen wir im gameLoop den Spieler direkt auf die Mausposition:
-```js
-function gameLoop(){
-    // --- Neuer Code ---
-    setPosition(player, mouseX, mouseY);
-    // ------------------------
 
-    window.requestAnimationFrame(gameLoop)
+```js
+function gameLoop() {
+  // --- Neuer Code ---
+  setPosition(player, mouseX, mouseY);
+  // ------------------------
+
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
--> Willst du den pointer komplett verschwinden lassen? Dann mach folgendes im CSS: 
+-> Willst du den pointer komplett verschwinden lassen? Dann mach folgendes im CSS:
+
 ```css
 #playground {
-    cursor: none;
+  cursor: none;
 }
 ```
 
@@ -178,38 +183,37 @@ In einem Platformer fällt der Spieler nach unten, wenn er nicht auf dem Boden s
 let player = document.querySelector("#player");
 
 // ---- Neue Variablen ---
-let speedY = 0;  // Startgeschwindigkeit: keine Bewegung
-let gravitation = 0.8
-let groundLevel = 10
+let speedY = 0; // Startgeschwindigkeit: keine Bewegung
+let gravitation = 0.8;
+let groundLevel = 10;
 let jumpPower = 18;
 // ------------------------
 
 setPosition(player, 100, 10);
 
-function gameLoop(){
+function gameLoop() {
+  // --- Neuer Code ---
 
-    // --- Neuer Code ---
+  // 1. Gravitation: Geschwindigkeit jedes Frame etwas verringern
+  speedY = speedY - gravitation;
 
-    // 1. Gravitation: Geschwindigkeit jedes Frame etwas verringern
-    speedY = speedY - gravitation;
+  // 2. Spieler entsprechend der Geschwindigkeit bewegen
+  moveElement(player, 0, speedY);
 
-    // 2. Spieler entsprechend der Geschwindigkeit bewegen
-    moveElement(player, 0, speedY);
+  // 3. Boden-Check: Spieler darf nicht unter y=10 fallen
+  if (isOnGround(player, groundLevel)) {
+    setPosition(player, getX(player), groundLevel);
+    speedY = 0;
+  }
 
-    // 3. Boden-Check: Spieler darf nicht unter y=10 fallen
-    if (isOnGround(player)) {
-        setPosition(player, getX(player), groundLevel);
-        speedY = 0;
-    }
+  // 4. Sprung: nur möglich, wenn der Spieler auf dem Boden ist
+  if (isKeyPressed(" ") && isOnGround(player, groundLevel)) {
+    speedY = jumpPower;
+  }
 
-    // 4. Sprung: nur möglich, wenn der Spieler auf dem Boden ist
-    if (isKeyPressed(" ") && isOnGround(player, groundLevel)) {
-        speedY = jumpPower;
-    }
+  // --- Ende des neuen Codes ---
 
-    // --- Ende des neuen Codes ---
-
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
@@ -223,11 +227,12 @@ function gameLoop(){
 Bei einem Side-Scroller soll der Hintergrund scrollen, um eine Bewegung zu simulieren. Anstatt ein Bild zu verschieben, nutzen wir den Playground selbst als Hintergrund und verschieben dessen `backgroundPosition`.
 
 Füge im CSS dem Playground ein Hintergrundbild hinzu:
+
 ```css
 #playground {
-    background-image: url(/assets/images/background.png);
-    background-size: cover;
-    background-repeat: repeat-x;
+  background-image: url(/assets/images/background.png);
+  background-size: cover;
+  background-repeat: repeat-x;
 }
 ```
 
@@ -237,13 +242,12 @@ Im JavaScript verschieben wir die Hintergrundposition jedes Frame um ein paar Pi
 let playground = document.querySelector("#playground");
 let backgroundPosition = 0;
 
-function gameLoop(){
+function gameLoop() {
+  // Hintergrund nach links scrollen
+  backgroundPosition -= 3;
+  playground.style.backgroundPosition = backgroundPosition + "px 0px";
 
-    // Hintergrund nach links scrollen
-    backgroundPosition -= 3; 
-    playground.style.backgroundPosition = backgroundPosition + "px 0px";
-
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
@@ -259,19 +263,19 @@ Alle 2 Sekunden erscheint ein neuer Gegner auf der rechten Seite:
 
 ```js
 function spawnEnemy() {
-    // Neues img-Element erstellen
-    let enemy = document.createElement("img");
-    enemy.src = "/assets/images/enemy.png";
+  // Neues img-Element erstellen
+  let enemy = document.createElement("img");
+  enemy.src = "/assets/images/enemy.png";
 
-    // Diese Klasse können wir im CSS dann so anpassen, wie wir wollen
-    enemy.classList.add("enemy");
+  // Diese Klasse können wir im CSS dann so anpassen, wie wir wollen
+  enemy.classList.add("enemy");
 
-    // Dem Spielfeld hinzufügen
-    let playground = document.querySelector("#playground");
-    playground.appendChild(enemy);
+  // Dem Spielfeld hinzufügen
+  let playground = document.querySelector("#playground");
+  playground.appendChild(enemy);
 
-    // An eine Startposition setzen (rechts, zufällige Höhe)
-    setPosition(enemy, 700, Math.random() * 400);
+  // An eine Startposition setzen (rechts, zufällige Höhe)
+  setPosition(enemy, 700, Math.random() * 400);
 }
 
 // Alle 2000 Millisekunden einen neuen Gegner spawnen
@@ -282,13 +286,12 @@ Im CSS ist wichtig, dass wir `position: absolute` setzen, ansonsten wird das Ele
 
 ```css
 .enemy {
-    width: 80px;
-    height: 80px;
-    position: absolute;
-    z-index: 20;
+  width: 80px;
+  height: 80px;
+  position: absolute;
+  z-index: 20;
 }
 ```
-
 
 ### Gegner / Hindernisse bewegen
 
@@ -299,22 +302,21 @@ Gegner, die gespawnt wurden, müssen auch bewegt werden. Da es mehrere Gegner gl
 Alle Gegner bewegen sich im gameLoop nach links:
 
 ```js
-function gameLoop(){
+function gameLoop() {
+  // --- Neuer Code ---
+  let enemies = document.querySelectorAll(".enemy");
 
-    // --- Neuer Code ---
-    let enemies = document.querySelectorAll(".enemy");
+  enemies.forEach(function (enemy) {
+    moveElement(enemy, -4, 0);
 
-    enemies.forEach(function(enemy) {
-        moveElement(enemy, -4, 0);
+    // Gegner entfernen, wenn er links raus ist
+    if (getX(enemy) < -100) {
+      enemy.remove();
+    }
+  });
+  // --- Ende des neuen Codes ---
 
-        // Gegner entfernen, wenn er links raus ist
-        if (getX(enemy) < -100) {
-            enemy.remove();
-        }
-    });
-    // --- Ende des neuen Codes ---
-
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
@@ -322,7 +324,6 @@ function gameLoop(){
 <summary>Warum .enemy.remove()?</summary>
 Gegner, die das Spielfeld verlassen haben, brauchen wir nicht mehr. Mit `enemy.remove()` löschen wir das HTML-Element komplett aus dem DOM. Das spart Speicher und verhindert, dass das Spiel mit der Zeit langsamer wird.
 </details>
-
 
 ### Kollision erkennen
 
@@ -333,23 +334,23 @@ Mit [`isColliding(...)`](./3 - framework docs#iscolliding) kannst du prüfen, ob
 ```js
 let player = document.querySelector("#player");
 
-function gameLoop(){
-    let enemies = document.querySelectorAll(".enemy");
+function gameLoop() {
+  let enemies = document.querySelectorAll(".enemy");
 
-    enemies.forEach(function(enemy) {
-        moveElement(enemy, -4, 0);
+  enemies.forEach(function (enemy) {
+    moveElement(enemy, -4, 0);
 
-        // ---- Neuer Code ----
+    // ---- Neuer Code ----
 
-        if (isColliding(player, enemy)) {
-            console.log("Game Over!");
-            // Hier kannst du z.B. das Spiel stoppen oder eine Game-Over-Anzeige einblenden
-        }
+    if (isColliding(player, enemy)) {
+      console.log("Game Over!");
+      // Hier kannst du z.B. das Spiel stoppen oder eine Game-Over-Anzeige einblenden
+    }
 
-        // ---- Ende des neuen Codes ----
-    });
+    // ---- Ende des neuen Codes ----
+  });
 
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
@@ -360,39 +361,40 @@ let player = document.querySelector("#player");
 let coin = document.querySelector("#coin");
 let score = 0;
 
-function gameLoop(){
-    if (isColliding(player, coin)) {
-        score += 1;
-        console.log("Score: " + score);
-        // Münze an neue zufällige Position setzen
-        setPosition(coin, Math.random() * 900, Math.random() * 400);
-    }
+function gameLoop() {
+  if (isColliding(player, coin)) {
+    score += 1;
+    console.log("Score: " + score);
+    // Münze an neue zufällige Position setzen
+    setPosition(coin, Math.random() * 900, Math.random() * 400);
+  }
 
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
-
 
 ### Score
 
 Der Score wird in einer Variable gespeichert und bei jedem relevanten Ereignis (z.B. Münze eingesammelt, Gegner überlebt) erhöht. Damit der Spieler den Score sieht, zeigen wir ihn in einem HTML-Element an.
 
 Füge im HTML ein Element für den Score hinzu – ausserhalb des `playground`:
+
 ```html
 <div id="score">Score: 0</div>
 ```
 
 Im CSS kannst du es oben links positionieren und ein wenig stylen (hier ein Vorschlag):
+
 ```css
 #score {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    font-size: 24px;
-    font-weight: bold;
-    color: white;
-    background-color: black;
-    padding: 5px;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 24px;
+  font-weight: bold;
+  color: white;
+  background-color: black;
+  padding: 5px;
 }
 ```
 
@@ -410,21 +412,20 @@ let score = 0;
 let scoreDisplay = document.querySelector("#score");
 // ---------------------------
 
-function gameLoop(){
-    if (isColliding(player, coin)) {
-        // ---- Neuer score code -----
-        score += 1;
-        scoreDisplay.textContent = "Score: " + score;
-        // ---------------------------
+function gameLoop() {
+  if (isColliding(player, coin)) {
+    // ---- Neuer score code -----
+    score += 1;
+    scoreDisplay.textContent = "Score: " + score;
+    // ---------------------------
 
-        // nicht score relevant, wir setzen nur das coin an eine neue Position.
-        setPosition(coin, Math.random() * 900, Math.random() * 400);
-    }
+    // nicht score relevant, wir setzen nur das coin an eine neue Position.
+    setPosition(coin, Math.random() * 900, Math.random() * 400);
+  }
 
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
-
 
 ### Timer
 
@@ -437,6 +438,7 @@ wollen aber nur einmal pro Sekunde herunterzählen. Dafür gibt es
 einen Codeblock in einem festen Zeitabstand immer wieder aus.
 
 Füge im HTML ein Element für die Zeit hinzu – ausserhalb des `playground`:
+
 ```html
 <div id="timer">Zeit: 30</div>
 ```
@@ -452,10 +454,10 @@ let zeit = 30;
 let timerDisplay = document.querySelector("#timer");
 
 setInterval(function () {
-    if (zeit > 0) {
-        zeit = zeit - 1;
-        timerDisplay.textContent = "Zeit: " + zeit;
-    }
+  if (zeit > 0) {
+    zeit = zeit - 1;
+    timerDisplay.textContent = "Zeit: " + zeit;
+  }
 }, 1000);
 ```
 
@@ -476,13 +478,13 @@ let timerDisplay = document.querySelector("#timer");
 
 // Wir merken uns den Timer in der Variable "timer"
 let timer = setInterval(function () {
-    zeit = zeit - 1;
-    timerDisplay.textContent = "Zeit: " + zeit;
+  zeit = zeit - 1;
+  timerDisplay.textContent = "Zeit: " + zeit;
 
-    if (zeit == 0) {
-        clearInterval(timer); // Timer stoppen
-        alert("Zeit abgelaufen!");
-    }
+  if (zeit == 0) {
+    clearInterval(timer); // Timer stoppen
+    alert("Zeit abgelaufen!");
+  }
 }, 1000);
 ```
 
@@ -501,8 +503,8 @@ let zeit = 0;
 let timerDisplay = document.querySelector("#timer");
 
 setInterval(function () {
-    zeit = zeit + 1;
-    timerDisplay.textContent = "Zeit: " + zeit;
+  zeit = zeit + 1;
+  timerDisplay.textContent = "Zeit: " + zeit;
 }, 1000);
 ```
 
@@ -513,39 +515,38 @@ Durchgang ein neuer Timer gestartet und die Zeit läuft immer schneller. Der
 `setInterval` steht einmal im Script, ganz normal untereinander mit dem restlichen
 Code.
 
-
 ### Highscore speichern
 
 Den Highscore speichern wir im `localStorage` des Browsers. So bleibt er auch nach dem Neuladen der Seite erhalten. Mehr zu `localStorage` findest du hier: [W3Schools: localStorage](https://www.w3schools.com/jsref/prop_win_localstorage.asp)
 
 **Beispiel**
 
-Hier prüfen wir, ob der aktuelle Score besser ist als der gespeicherte Highscore. Ist dies der Fall, wird der neue Score gespeichert. Dazu definieren wir direkt eine Funktion, welche wir später aufrufen. Wir müssen das nicht, machen es aber, damit wir den Code übersichtlicher gestalten können. 
+Hier prüfen wir, ob der aktuelle Score besser ist als der gespeicherte Highscore. Ist dies der Fall, wird der neue Score gespeichert. Dazu definieren wir direkt eine Funktion, welche wir später aufrufen. Wir müssen das nicht, machen es aber, damit wir den Code übersichtlicher gestalten können.
 
 ```js
 // Highscore speichern – nur wenn der neue Score besser ist
 function saveHighscore(score) {
-    let currentHighscore = localStorage.getItem("highscore") || 0;
+  let currentHighscore = localStorage.getItem("highscore") || 0;
 
-    if (score > currentHighscore) {
-        localStorage.setItem("highscore", score);
-    }
+  if (score > currentHighscore) {
+    localStorage.setItem("highscore", score);
+  }
 }
 
 // Highscore anzeigen
 function showHighscore() {
-    let highscore = localStorage.getItem("highscore") || 0;
-    document.querySelector("#highscore").textContent = "Highscore: " + highscore;
+  let highscore = localStorage.getItem("highscore") || 0;
+  document.querySelector("#highscore").textContent = "Highscore: " + highscore;
 }
 ```
 
 Füge im HTML ein Element für den Highscore hinzu:
+
 ```html
 <div id="highscore">Highscore: 0</div>
 ```
 
 Rufe `saveHighscore(score)` auf, wenn das Spiel endet, und `showHighscore()` beim Laden der Seite.
-
 
 ### Leveldesign (Platformer)
 
@@ -557,20 +558,20 @@ Plattformen als Array definieren und auf dem Spielfeld platzieren:
 
 ```js
 const platforms = [
-    { x: 0,   y: 0,   width: 300 },
-    { x: 350, y: 120, width: 200 },
-    { x: 600, y: 250, width: 150 },
-    { x: 200, y: 320, width: 180 },
+  { x: 0, y: 0, width: 300 },
+  { x: 350, y: 120, width: 200 },
+  { x: 600, y: 250, width: 150 },
+  { x: 200, y: 320, width: 180 },
 ];
 
-platforms.forEach(function(platform) {
-    let el = document.createElement("div");
-    el.classList.add("gameobject", "platform");
-    el.style.width = platform.width + "px";
-    el.style.height = "20px";
-    el.style.backgroundColor = "saddlebrown";
-    document.querySelector("#playground").appendChild(el);
-    setPosition(el, platform.x, platform.y);
+platforms.forEach(function (platform) {
+  let el = document.createElement("div");
+  el.classList.add("gameobject", "platform");
+  el.style.width = platform.width + "px";
+  el.style.height = "20px";
+  el.style.backgroundColor = "saddlebrown";
+  document.querySelector("#playground").appendChild(el);
+  setPosition(el, platform.x, platform.y);
 });
 ```
 
@@ -581,30 +582,29 @@ let player = document.querySelector("#player");
 let velocityY = 0;
 const gravity = -1;
 
-function gameLoop(){
-    velocityY += gravity;
-    moveElement(player, 0, velocityY);
+function gameLoop() {
+  velocityY += gravity;
+  moveElement(player, 0, velocityY);
 
-    let onGround = false;
+  let onGround = false;
 
-    document.querySelectorAll(".platform").forEach(function(platform) {
-        if (isColliding(player, platform) && velocityY <= 0) {
-            let platformY = parseFloat(platform.style.bottom);
-            setPosition(player, parseFloat(player.style.left), platformY + 20);
-            velocityY = 0;
-            onGround = true;
-        }
-    });
-
-    // Sprung nur möglich, wenn auf dem Boden oder einer Plattform
-    if (isKeyPressed(" ") && onGround) {
-        velocityY = 18;
+  document.querySelectorAll(".platform").forEach(function (platform) {
+    if (isColliding(player, platform) && velocityY <= 0) {
+      let platformY = parseFloat(platform.style.bottom);
+      setPosition(player, parseFloat(player.style.left), platformY + 20);
+      velocityY = 0;
+      onGround = true;
     }
+  });
 
-    window.requestAnimationFrame(gameLoop)
+  // Sprung nur möglich, wenn auf dem Boden oder einer Plattform
+  if (isKeyPressed(" ") && onGround) {
+    velocityY = 18;
+  }
+
+  window.requestAnimationFrame(gameLoop);
 }
 ```
-
 
 ### Leveldesign (Top Down)
 
@@ -616,19 +616,19 @@ Hindernisse als Array definieren und platzieren:
 
 ```js
 const obstacles = [
-    { x: 200, y: 150, width: 80, height: 80 },
-    { x: 400, y: 300, width: 120, height: 40 },
-    { x: 600, y: 100, width: 60, height: 200 },
+  { x: 200, y: 150, width: 80, height: 80 },
+  { x: 400, y: 300, width: 120, height: 40 },
+  { x: 600, y: 100, width: 60, height: 200 },
 ];
 
-obstacles.forEach(function(obs) {
-    let el = document.createElement("div");
-    el.classList.add("gameobject", "obstacle");
-    el.style.width = obs.width + "px";
-    el.style.height = obs.height + "px";
-    el.style.backgroundColor = "darkslategray";
-    document.querySelector("#playground").appendChild(el);
-    setPosition(el, obs.x, obs.y);
+obstacles.forEach(function (obs) {
+  let el = document.createElement("div");
+  el.classList.add("gameobject", "obstacle");
+  el.style.width = obs.width + "px";
+  el.style.height = obs.height + "px";
+  el.style.backgroundColor = "darkslategray";
+  document.querySelector("#playground").appendChild(el);
+  setPosition(el, obs.x, obs.y);
 });
 ```
 
@@ -638,28 +638,39 @@ Im gameLoop bewegen wir den Spieler und prüfen Kollisionen mit Hindernissen. Be
 let player = document.querySelector("#player");
 setPosition(player, 50, 50);
 
-function gameLoop(){
-    let moved = false;
+function gameLoop() {
+  let moved = false;
 
-    if (isKeyPressed("ArrowLeft"))  { moveElement(player, -5, 0);  moved = true; }
-    if (isKeyPressed("ArrowRight")) { moveElement(player, 5, 0);   moved = true; }
-    if (isKeyPressed("ArrowUp"))    { moveElement(player, 0, 5);   moved = true; }
-    if (isKeyPressed("ArrowDown"))  { moveElement(player, 0, -5);  moved = true; }
+  if (isKeyPressed("ArrowLeft")) {
+    moveElement(player, -5, 0);
+    moved = true;
+  }
+  if (isKeyPressed("ArrowRight")) {
+    moveElement(player, 5, 0);
+    moved = true;
+  }
+  if (isKeyPressed("ArrowUp")) {
+    moveElement(player, 0, 5);
+    moved = true;
+  }
+  if (isKeyPressed("ArrowDown")) {
+    moveElement(player, 0, -5);
+    moved = true;
+  }
 
-    // Kollision mit Hindernissen: Bewegung rückgängig machen
-    document.querySelectorAll(".obstacle").forEach(function(obstacle) {
-        if (isColliding(player, obstacle)) {
-            if (isKeyPressed("ArrowLeft"))  moveElement(player, 5, 0);
-            if (isKeyPressed("ArrowRight")) moveElement(player, -5, 0);
-            if (isKeyPressed("ArrowUp"))    moveElement(player, 0, -5);
-            if (isKeyPressed("ArrowDown"))  moveElement(player, 0, 5);
-        }
-    });
+  // Kollision mit Hindernissen: Bewegung rückgängig machen
+  document.querySelectorAll(".obstacle").forEach(function (obstacle) {
+    if (isColliding(player, obstacle)) {
+      if (isKeyPressed("ArrowLeft")) moveElement(player, 5, 0);
+      if (isKeyPressed("ArrowRight")) moveElement(player, -5, 0);
+      if (isKeyPressed("ArrowUp")) moveElement(player, 0, -5);
+      if (isKeyPressed("ArrowDown")) moveElement(player, 0, 5);
+    }
+  });
 
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
-
 
 ### Schiessen
 
@@ -674,14 +685,15 @@ Wir brauchen kein HTML für die Schüsse – wir erstellen sie dynamisch per Jav
 **CSS**
 
 Jeder Schuss wird ein `<div>` mit der Klasse `.bullet` sein. So können wir das ein wenig designen. Wichtig ist `position: absolute` und `z-index: 20`, damit der Schuss über dem Spieler liegt.
+
 ```css
 .bullet {
-    width: 10px;
-    height: 20px;
-    background-color: yellow;
-    border-radius: 5px;
-    position: absolute;
-    z-index: 20;
+  width: 10px;
+  height: 20px;
+  background-color: yellow;
+  border-radius: 5px;
+  position: absolute;
+  z-index: 20;
 }
 ```
 
@@ -694,36 +706,35 @@ let player = document.querySelector("#player");
 
 // Schuss spawnen
 function spawnBullet() {
+  // Neues Element erstellen und Klasse zuweisen
+  let bullet = document.createElement("div");
+  bullet.classList.add("bullet");
+  document.querySelector("#playground").appendChild(bullet);
 
-    // Neues Element erstellen und Klasse zuweisen
-    let bullet = document.createElement("div");
-    bullet.classList.add("bullet");
-    document.querySelector("#playground").appendChild(bullet);
-
-    // Schuss an der aktuellen Spielerposition starten
-    setPosition(bullet, getX(player), getY(player));
+  // Schuss an der aktuellen Spielerposition starten
+  setPosition(bullet, getX(player), getY(player));
 }
 
-function gameLoop(){
+function gameLoop() {
+  // Leertaste: neuen Schuss spawnen
+  if (isKeyPressed(" ")) {
+    spawnBullet();
+  }
 
-    // Leertaste: neuen Schuss spawnen
-    if (isKeyPressed(" ")) {
-        spawnBullet();
+  // Alle Schüsse nach oben bewegen
+  document.querySelectorAll(".bullet").forEach(function (bullet) {
+    moveElement(bullet, 0, 10);
+
+    // Schuss entfernen, wenn er oben raus ist
+    if (getY(bullet) > 500) {
+      bullet.remove();
     }
+  });
 
-    // Alle Schüsse nach oben bewegen
-    document.querySelectorAll(".bullet").forEach(function(bullet) {
-        moveElement(bullet, 0, 10);
-
-        // Schuss entfernen, wenn er oben raus ist
-        if (getY(bullet) > 500) {
-            bullet.remove();
-        }
-    });
-
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
+
 > 💡 Wenn wir nach rechts schiessen wollen, müssen wir im gameloop die x-Koordinate des Schusses erhöhen, anstatt die y-Koordinate:
 
 ```js
@@ -738,18 +749,18 @@ moveElement(bullet, 10, 0);
 ```js
 let bulletCooldown = 0;
 
-function gameLoop(){
+function gameLoop() {
+  if (isKeyPressed(" ") && bulletCooldown <= 0) {
+    spawnBullet();
+    bulletCooldown = 15; // 15 Frames warten bis zum nächsten Schuss
+  }
 
-    if (isKeyPressed(" ") && bulletCooldown <= 0) {
-        spawnBullet();
-        bulletCooldown = 15; // 15 Frames warten bis zum nächsten Schuss
-    }
+  bulletCooldown -= 1;
 
-    bulletCooldown -= 1;
-
-    // ...
+  // ...
 }
 ```
+
 </details>
 
 ### Autonome Gegner
@@ -761,7 +772,6 @@ In manchen Spielen bewegen sich Gegner selbständig auf den Spieler zu oder von 
 Gegner platzieren:
 
 ```js
-
 // Das habt ihr bereits im Code
 let player = document.querySelector("#player");
 let enemy = document.querySelector("#enemy");
@@ -773,33 +783,33 @@ setPosition(enemy, 800, 300);
 Im gameLoop berechnen wir die Richtung und bewegen den Gegner:
 
 ```js
-function gameLoop(){
+function gameLoop() {
+  // ---- Neuer Code ----
 
-    // ---- Neuer Code ----
+  // Abstand zwischen Gegner und Spieler berechnen
+  let dx = getX(player) - getX(enemy);
+  let dy = getY(player) - getY(enemy);
 
-    // Abstand zwischen Gegner und Spieler berechnen
-    let dx = getX(player) - getX(enemy);
-    let dy = getY(player) - getY(enemy);
+  // Gegner 2px pro Frame in Richtung Spieler bewegen
+  let speed = 2;
+  moveElement(enemy, (dx * speed) / 100, (dy * speed) / 100);
 
-    // Gegner 2px pro Frame in Richtung Spieler bewegen
-    let speed = 2;
-    moveElement(enemy, dx * speed / 100, dy * speed / 100);
+  // ---- Ende Neuer Code ----
 
-    // ---- Ende Neuer Code ----
-
-    window.requestAnimationFrame(gameLoop)
+  window.requestAnimationFrame(gameLoop);
 }
 ```
 
 > 💡 `dx` und `dy` sind die Abstände in X- und Y-Richtung. Wenn wir diese als Bewegung verwenden, bewegt sich der Gegner immer direkt auf den Spieler zu. Mit einem negativen `speed` bewegt er sich vom Spieler weg.
 
 ### Gameover
+
 Das Gameover kannn an verschiedenen Orten vorkommen. z.B bei einer Kollision, wenn eine Zeit abläuft oder wenn der Spieler eine bestimmte Anzahl Leben verloren hat. An dieser Stelle kannst du dann z.B folgendes machen:
 
 ```js
-if(isColliding(player, enemy)) {
-    alert("Game Over!");    // Gameover anzeigen
-    window.location.href = "../gameover/index.html"; // Gameover-Seite öffnen (siehe Game UI)
+if (isColliding(player, enemy)) {
+  alert("Game Over!"); // Gameover anzeigen
+  window.location.href = "../gameover/index.html"; // Gameover-Seite öffnen (siehe Game UI)
 }
 ```
 
@@ -822,7 +832,7 @@ gameover/
 **1. Startbildschirm:** Verwende die bestehende `index.html` im Hauptordner. Im `<head>` ist die CSS-Datei verknüpft:
 
 ```html
-<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="index.css" />
 ```
 
 Im `<body>` stehen der Titel und der Link zum Spiel:
@@ -835,7 +845,7 @@ Im `<body>` stehen der Titel und der Link zum Spiel:
 **2. Gameover-Bildschirm:** Erstelle in `gameover/index.html` ein HTML-Grundgerüst. Verknüpfe im `<head>` die eigene CSS-Datei:
 
 ```html
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css" />
 ```
 
 Im `<body>` steht:
@@ -850,9 +860,9 @@ Gestalte den Startbildschirm in `index.css` und den Gameover-Bildschirm in `game
 
 ```css
 body {
-    text-align: center;
-    font-family: sans-serif;
-    background-color: lightblue;
+  text-align: center;
+  font-family: sans-serif;
+  background-color: lightblue;
 }
 ```
 
@@ -867,6 +877,7 @@ window.location.href = "../gameover/index.html";
 Öffne zum Testen die `index.html` im Hauptordner: Start → Spiel → Gameover → nochmals spielen oder zurück zum Startbildschirm.
 
 ### Sound
+
 In einem Spiel dürfen Soundeffekte nicht fehlen. Zum Beispiel ein Schussgeräusch, wenn der Spieler schiesst, oder ein Explosionston, wenn ein Gegner zerstört wird.
 
 **Beispiel Soundeffekt abspielen**
@@ -886,17 +897,16 @@ Beim Gameover müssen wir jeweils warten, bis der Soundeffekt fertig abgespielt 
 // Soundeffekt laden (Füge das oben in den Code ein.)
 let gameoversound = new Audio("/assets/sounds/gameover.mp3");
 
-function gameOver(){
-    // Hier kannst du z.B. den Spieler verstecken oder die Bewegung stoppen, damit er nicht mehr mit dem Gegner kollidieren kann.
-    
+function gameOver() {
+  // Hier kannst du z.B. den Spieler verstecken oder die Bewegung stoppen, damit er nicht mehr mit dem Gegner kollidieren kann.
 
-    // Soundeffekt abspielen im gameOver Zustand
-    gameoversound.play();
+  // Soundeffekt abspielen im gameOver Zustand
+  gameoversound.play();
 
-    // Wenn der sound fertig ist, können wir z.B ein Gameover alert anzeigen.
-    gameoversound.onended = function() {
-        alert("Game Over!");
-        window.location.href = "../gameover/index.html"; // Gameover-Seite öffnen
-    };
+  // Wenn der sound fertig ist, können wir z.B ein Gameover alert anzeigen.
+  gameoversound.onended = function () {
+    alert("Game Over!");
+    window.location.href = "../gameover/index.html"; // Gameover-Seite öffnen
+  };
 }
-``` 
+```
