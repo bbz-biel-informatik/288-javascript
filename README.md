@@ -24,6 +24,7 @@ Weitere Befehle:
 - `npm run diagrams:build` exportiert alle `*.excalidraw.json`-Dateien nach SVG.
 - `npm run zips:build` erstellt für jeden Unterordner in `docs/projects/` eine gleichnamige `.zip`-Datei in `docs/assets/zips/`.
 - `npm run loesungen` zeigt und schaltet die Lösungen pro Kapitel (siehe unten).
+- `npm run pdf -- <datei.md> [ausgabe.pdf]` erzeugt aus einer Markdown-Datei ein druckfertiges A4-PDF in `exports/<dateiname>.pdf` (optional anderer Zielpfad oder `--footer "Text"`).
 - `npm run build` erstellt die statische Website lokal.
 - `npm run preview` startet eine lokale Vorschau der gebauten Website.
 - `npm run deploy` baut lokal, veröffentlicht den Inhalt von `docs/.vitepress/dist` mit `gh-pages` und pusht anschliessend die Quellen auf `main`.

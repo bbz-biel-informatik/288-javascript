@@ -1,0 +1,141 @@
+/* Grundstil - den musst du nicht anpassen. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f6f8;
+  color: #1f2933;
+  line-height: 1.5;
+}
+
+.inhalt {
+  padding: 40px 16px;
+}
+
+.shop {
+  max-width: 720px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #e1e6ea;
+  border-radius: 12px;
+  background-color: white;
+  box-shadow: 0 6px 20px rgba(31, 41, 51, 0.06);
+}
+
+/* Kopfzeile mit Shop-Name, Geld und Warenkorb */
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  background-color: #165f68;
+  color: white;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+
+.konto {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.konto p {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Produktraster */
+.produkte {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 22px;
+}
+
+.produkt {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid #e1e6ea;
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.produkt:hover {
+  border-color: #c7cfd6;
+  box-shadow: 0 4px 14px rgba(31, 41, 51, 0.08);
+}
+
+.bild {
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background-color: #f4f6f8;
+  font-size: 48px;
+  text-align: center;
+  line-height: 120px;
+}
+
+.name {
+  font-size: 16px;
+}
+
+.preis {
+  margin: 2px 0 14px;
+  color: #6b7785;
+  font-size: 14px;
+}
+
+button {
+  margin-top: auto;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ffb703;
+  color: #1f2933;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #ffa200;
+}
+
+/* Statuszeile unten im Shop */
+.shop-footer {
+  padding: 14px 22px;
+  border-top: 1px solid #e1e6ea;
+  background-color: #f9fafb;
+}
+
+#statusText {
+  margin: 0;
+  font-size: 15px;
+  font-weight: bold;
+  color: #52606d;
+}
+
+/* Auf schmalen Bildschirmen stehen die Produkte untereinander */
+@media (max-width: 620px) {
+  .produkte {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
